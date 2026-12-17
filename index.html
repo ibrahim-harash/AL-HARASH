@@ -3,70 +3,190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>معهد الحرش | إدارة الطلاب</title>
+  <title>معهد الحرش | نظام الإدارة</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #1e3a8a;
-      --primary-light: #2563eb;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --warning: #d97706;
-      --warning-bg: #fef3c7;
+      --bg-dark: #0b1120;
+      --bg-panel: #111827;
+      --card: #162033;
+      --card-elevated: #1c2942;
+      --gold: #e5b84b;
+      --gold-soft: rgba(229, 184, 75, 0.14);
+      --gold-border: rgba(229, 184, 75, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.15);
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #172540 0%, var(--bg-dark) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
 
-    /* Top Navbar */
-    .topbar {
-      background: #0f172a;
+    /* Sidebar Drawer (☰) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      z-index: 80;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #111b2e 0%, #0b1120 100%);
+      border-left: 1px solid var(--gold-border);
+      padding: 22px 16px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.45);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f3cb69, #c89424);
+      color: #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(229, 184, 75, 0.28);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+    .brand span { font-size: 12px; color: var(--gold); font-weight: 600; }
+
+    .close-drawer {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 8px; }
+    .nav-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.07);
       color: #fff;
+    }
+    .nav-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--primary-light); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px;
-    }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
-
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      background: rgba(255,255,255,0.1);
-      color: #e2e8f0;
-      border: none;
-      padding: 9px 15px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 700;
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .menu-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
     }
-    .tab-btn.active {
-      background: #fff;
-      color: var(--primary);
+    .menu-toggle:hover {
+      background: var(--gold);
+      color: #0b1120;
     }
+    .current-section-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .current-section-sub { margin: 0; font-size: 12px; color: var(--muted); }
 
-    /* Container */
-    .container { max-width: 1100px; margin: 22px auto; padding: 0 16px; }
+    /* Main Container */
+    .container { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
     .section { display: none; }
-    .section.active { display: block; }
+    .section.active { display: block; animation: fadeIn 0.22s ease; }
 
-    /* Quick Numbers */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Summary Cards */
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -76,145 +196,250 @@
     .box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 14px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
     }
-    .box span { font-size: 13px; color: var(--muted); display: block; }
-    .box strong { font-size: 22px; font-weight: 800; }
+    .box::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .box span { font-size: 12.5px; color: var(--muted); display: block; font-weight: 600; }
+    .box strong { font-size: 23px; font-weight: 800; margin-top: 4px; display: block; }
 
     /* Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 18px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     }
     .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .card-top h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .card-top h2 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
 
     /* Controls & Buttons */
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, select, textarea {
       padding: 9px 12px;
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 14px;
-      background: #fff;
+      background: var(--bg-panel);
       color: var(--text);
+      outline: none;
     }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(229, 184, 75, 0.15);
+    }
+
     .btn {
       border: none;
-      border-radius: 9px;
-      padding: 9px 14px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s;
     }
-    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3cb69, #d49b27);
+      color: #0b1120;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); }
-    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+    .btn-outline {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.09); }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
 
     /* Table */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; }
     th, td {
-      padding: 11px 12px;
+      padding: 12px 13px;
       text-align: right;
       border-bottom: 1px solid var(--border);
       font-size: 14px;
     }
-    th { background: #f8fafc; color: var(--muted); font-size: 13px; }
+    th {
+      background: rgba(255,255,255,0.03);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    tr:hover td { background: rgba(255,255,255,0.02); }
 
     .tag {
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       display: inline-block;
     }
-    .tag-ok { background: var(--success-bg); color: var(--success); }
-    .tag-no { background: var(--danger-bg); color: var(--danger); }
-    .tag-warn { background: var(--warning-bg); color: var(--warning); }
-    .tag-cls { background: #e0f2fe; color: #0369a1; }
+    .tag-ok { background: var(--success-bg); color: #86efac; }
+    .tag-no { background: var(--danger-bg); color: #fca5a5; }
+    .tag-warn { background: var(--warning-bg); color: #fcd34d; }
+    .tag-cls { background: var(--info-bg); color: #7dd3fc; }
 
     /* Class Attendance */
     .class-box {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       margin-bottom: 14px;
       overflow: hidden;
+      background: var(--bg-panel);
     }
     .class-head {
-      background: #eff6ff;
-      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(229, 184, 75, 0.14), rgba(56, 189, 248, 0.08));
+      padding: 11px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
     }
     .student-att-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-bottom: 1px solid var(--border);
       gap: 10px;
       flex-wrap: wrap;
     }
     .student-att-row:last-child { border-bottom: none; }
 
-    .choice-group { display: flex; gap: 6px; }
+    .choice-group { display: flex; gap: 7px; }
     .choice-btn {
       border: 1px solid var(--border);
-      background: #fff;
-      padding: 6px 14px;
-      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 15px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s;
     }
-    .choice-btn.present.active { background: var(--success); color: #fff; border-color: var(--success); }
-    .choice-btn.absent.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .choice-btn.present.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .choice-btn.absent.active {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
 
-    /* Modal */
+    /* Modals */
     .modal-bg {
-      position: fixed; inset: 0;
-      background: rgba(15,23,42,0.5);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 14px;
-      width: 100%; max-width: 480px; padding: 20px;
-      max-height: 90vh; overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 470px;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.2s ease;
     }
-    .modal h3 { margin: 0 0 14px; font-size: 18px; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal h3 { margin: 0 0 14px; font-size: 18px; color: #fff; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-    .field label { font-size: 13px; font-weight: 700; }
+    .field label { font-size: 13px; font-weight: 700; color: #cbd5e1; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modal-end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .modal-end { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
 
+    /* Custom Delete Confirm Box */
+    .confirm-modal { max-width: 400px; text-align: center; }
+    .danger-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .confirm-student-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Receipt */
     .receipt-box {
-      border: 2px dashed var(--border);
-      border-radius: 10px;
+      border: 2px dashed var(--gold-border);
+      border-radius: 12px;
       padding: 16px;
-      background: #fafafa;
+      background: var(--bg-panel);
     }
     .rec-line {
-      display: flex; justify-content: space-between;
-      padding: 7px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
     }
 
     @media (max-width: 650px) {
@@ -222,25 +447,59 @@
     }
     @media print {
       body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; inset: 0; background: #fff; padding: 24px; }
+      #printArea, #printArea * { visibility: visible; color: #000 !important; }
+      #printArea { position: fixed; inset: 0; background: #fff !important; padding: 24px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
-  <header class="topbar">
+  <!-- خلفية القائمة الجانبية -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+
+  <!-- القائمة الجانبية (تفتح عند كبس 3 شخطات) -->
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="logo">ح</div>
-      <h1>معهد الحرش</h1>
+      <div class="brand-left">
+        <div class="logo">ح</div>
+        <div>
+          <h1>معهد الحرش</h1>
+          <span>إدارة المعهد</span>
+        </div>
+      </div>
+      <button class="close-drawer" onclick="closeDrawer()">✕</button>
     </div>
 
-    <nav class="tabs">
-      <button class="tab-btn active" onclick="showSection('students', this)">سجل الطلاب</button>
-      <button class="tab-btn" onclick="showSection('attendance', this)">الحضور والغياب</button>
-      <button class="tab-btn" onclick="showSection('payments', this)">الأقساط</button>
-    </nav>
+    <div class="nav-list">
+      <button class="nav-btn active" data-sec="students" onclick="selectSection('students', this)">
+        <span>👨‍🎓 سجل الطلاب</span>
+        <span>←</span>
+      </button>
+      <button class="nav-btn" data-sec="attendance" onclick="selectSection('attendance', this)">
+        <span>✅ الحضور والغياب</span>
+        <span>←</span>
+      </button>
+      <button class="nav-btn" data-sec="payments" onclick="selectSection('payments', this)">
+        <span>💳 الأقساط</span>
+        <span>←</span>
+      </button>
+    </div>
+
+    <div class="sidebar-note">
+      نسخة تجريبية • معهد الحرش
+    </div>
+  </aside>
+
+  <!-- الشريط العلوي مع زر الـ 3 شخطات -->
+  <header class="topbar">
+    <div class="topbar-right">
+      <button class="menu-toggle" onclick="openDrawer()" aria-label="القائمة">☰</button>
+      <div>
+        <h2 class="current-section-title" id="headerTitle">سجل الطلاب</h2>
+        <p class="current-section-sub" id="headerSub">إدارة الطلاب، دوام الأسبوع، والمتبقي</p>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="openAddStudent()">+ إضافة طالب</button>
   </header>
 
   <main class="container">
@@ -257,7 +516,7 @@
             <select id="filterClass" onchange="renderStudents()">
               <option value="all">كل الصفوف</option>
             </select>
-            <button class="btn btn-primary" onclick="openAddStudent()">+ إضافة سجل طالب</button>
+            <button class="btn btn-gold" onclick="openAddStudent()">+ إضافة سجل طالب</button>
           </div>
         </div>
 
@@ -286,7 +545,7 @@
         <div class="card-top">
           <h2>الحضور والغياب (حسب الصف)</h2>
           <div class="row-actions">
-            <label style="font-size:13px;font-weight:700;">التاريخ:</label>
+            <label style="font-size:13px;font-weight:700;color:var(--gold);">التاريخ:</label>
             <input type="date" id="attDate" onchange="renderAttendance()">
           </div>
         </div>
@@ -319,6 +578,20 @@
     </section>
   </main>
 
+  <!-- نافذة تأكيد حذف مرتبة -->
+  <div class="modal-bg" id="deleteModal">
+    <div class="modal confirm-modal">
+      <div class="danger-icon">!</div>
+      <h3 style="margin-bottom:6px;">تأكيد حذف السجل</h3>
+      <p style="margin:0;font-size:13.5px;color:var(--muted);">هل أنت متأكد من حذف هذا الطالب نهائياً من السجل؟</p>
+      <div class="confirm-student-box" id="deleteTargetInfo"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('deleteModal')">إلغاء</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">نعم، حذف</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة إضافة طالب -->
   <div class="modal-bg" id="addStudentModal">
     <div class="modal">
@@ -350,7 +623,7 @@
           </div>
           <div class="field">
             <label>المدفوع حالياً ($)</label>
-            <input type="number" min="0" id="inpPaid" value="0">
+            <input required type="number" min="0" id="inpPaid" value="0">
           </div>
         </div>
         <div class="field">
@@ -359,7 +632,7 @@
         </div>
         <div class="modal-end">
           <button type="button" class="btn btn-outline" onclick="closeModal('addStudentModal')">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ السجل</button>
+          <button type="submit" class="btn btn-gold">حفظ السجل</button>
         </div>
       </form>
     </div>
@@ -371,7 +644,7 @@
       <h3>تسجيل دفعة</h3>
       <form onsubmit="savePayment(event)">
         <input type="hidden" id="payId">
-        <p id="payInfo" style="font-weight:700;color:var(--primary);margin-top:0;"></p>
+        <p id="payInfo" style="font-weight:700;color:var(--gold);margin-top:0;"></p>
         <div class="field">
           <label>المبلغ المدفوع ($) *</label>
           <input required type="number" min="1" id="payAmount">
@@ -389,18 +662,19 @@
     <div class="modal">
       <h3>إيصال دفع</h3>
       <div id="printArea" class="receipt-box">
-        <h3 style="text-align:center;margin:0 0 12px;color:var(--primary);">معهد الحرش</h3>
+        <h3 style="text-align:center;margin:0 0 12px;color:var(--gold);">معهد الحرش</h3>
         <div id="receiptDetails"></div>
       </div>
       <div class="modal-end">
         <button type="button" class="btn btn-outline" onclick="closeModal('receiptModal')">إغلاق</button>
-        <button type="button" class="btn btn-primary" onclick="window.print()">طباعة</button>
+        <button type="button" class="btn btn-gold" onclick="window.print()">طباعة</button>
       </div>
     </div>
   </div>
 
   <script>
-    const KEY = 'harash_simple_v1';
+    const KEY = 'harash_gold_v1';
+    let pendingDeleteId = null;
 
     function dateOffset(daysAgo) {
       const d = new Date();
@@ -430,11 +704,32 @@
       localStorage.setItem(KEY, JSON.stringify(db));
     }
 
-    function showSection(sec, btn) {
+    function openDrawer() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    const sectionMeta = {
+      students: ['سجل الطلاب', 'إدارة الطلاب، دوام الأسبوع، والمتبقي'],
+      attendance: ['الحضور والغياب', 'تسجيل الحضور والغياب حسب الصف'],
+      payments: ['الأقساط', 'متابعة الدفعات وطباعة الإيصالات']
+    };
+
+    function selectSection(sec, btn) {
       document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
       document.getElementById('sec-' + sec).classList.add('active');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('headerTitle').textContent = sectionMeta[sec][0];
+      document.getElementById('headerSub').textContent = sectionMeta[sec][1];
+      closeDrawer();
       renderAll();
     }
 
@@ -466,12 +761,25 @@
       renderAll();
     }
 
-    function deleteStudent(id) {
-      if (!confirm('حذف سجل الطالب؟')) return;
-      db.students = db.students.filter(s => s.id !== id);
-      save();
-      renderAll();
+    function askDeleteStudent(id) {
+      const s = db.students.find(x => x.id === id);
+      if (!s) return;
+      pendingDeleteId = id;
+      document.getElementById('deleteTargetInfo').innerHTML = `
+        <strong style="color:#fff;display:block;">${s.name}</strong>
+        <span style="color:var(--muted);font-size:12.5px;">الصف: ${s.cls} • الهاتف: ${s.phone}</span>
+      `;
+      openModal('deleteModal');
     }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      if (pendingDeleteId === null) return;
+      db.students = db.students.filter(s => s.id !== pendingDeleteId);
+      pendingDeleteId = null;
+      save();
+      closeModal('deleteModal');
+      renderAll();
+    });
 
     function getWeekDays(studentId) {
       let present = 0;
@@ -493,9 +801,9 @@
 
       document.getElementById('summaryBoxes').innerHTML = `
         <div class="box"><span>عدد الطلاب</span><strong>${count}</strong></div>
-        <div class="box"><span>حاضر اليوم</span><strong>${presentToday}</strong></div>
-        <div class="box"><span>المدفوع</span><strong style="color:var(--success);">$${paid}</strong></div>
-        <div class="box"><span>المتبقي</span><strong style="color:var(--danger);">$${rem}</strong></div>
+        <div class="box"><span>حاضر اليوم</span><strong style="color:#86efac;">${presentToday}</strong></div>
+        <div class="box"><span>المدفوع</span><strong style="color:var(--gold);">$${paid}</strong></div>
+        <div class="box"><span>المتبقي</span><strong style="color:#fca5a5;">$${rem}</strong></div>
       `;
     }
 
@@ -522,7 +830,7 @@
             <td><span class="tag tag-ok">${week.present} أيام</span></td>
             <td><span class="tag tag-no">${week.absent} أيام</span></td>
             <td>${rem === 0 ? '<span class="tag tag-ok">خالص</span>' : `<span class="tag tag-warn">$${rem}</span>`}</td>
-            <td><button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">حذف</button></td>
+            <td><button class="btn btn-danger btn-sm" onclick="askDeleteStudent(${s.id})">حذف</button></td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا يوجد طلاب</td></tr>`;
@@ -576,8 +884,8 @@
             <td><strong>${s.name}</strong></td>
             <td><span class="tag tag-cls">${s.cls}</span></td>
             <td>$${s.total}</td>
-            <td style="color:var(--success);font-weight:700;">$${s.paid}</td>
-            <td style="color:${rem > 0 ? 'var(--danger)' : 'var(--success)'};font-weight:700;">$${rem}</td>
+            <td style="color:#86efac;font-weight:700;">$${s.paid}</td>
+            <td style="color:${rem > 0 ? '#fca5a5' : '#86efac'};font-weight:700;">$${rem}</td>
             <td>
               <div class="row-actions">
                 ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="openPay(${s.id})">+ دفعة</button>` : ''}
@@ -618,8 +926,8 @@
         <div class="rec-line"><span>التاريخ:</span><strong>${dateOffset(0)}</strong></div>
         <div class="rec-line"><span>الطالب:</span><strong>${s.name}</strong></div>
         <div class="rec-line"><span>الصف:</span><strong>${s.cls}</strong></div>
-        <div class="rec-line"><span>المدفوع:</span><strong>$${s.paid}</strong></div>
-        <div class="rec-line" style="border:none;"><span>المتبقي:</span><strong>$${rem}</strong></div>
+        <div class="rec-line"><span>المدفوع:</span><strong style="color:#86efac;">$${s.paid}</strong></div>
+        <div class="rec-line" style="border:none;"><span>المتبقي:</span><strong style="color:${rem > 0 ? '#fca5a5' : '#86efac'};">$${rem}</strong></div>
       `;
       openModal('receiptModal');
     }
