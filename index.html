@@ -48,6 +48,82 @@
       touch-action: pan-y;
     }
 
+    /* Splash / Welcome Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #162440 0%, #090e1a 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #f3cb69, #c89424);
+      box-shadow: 0 0 38px rgba(229, 184, 75, 0.28);
+      margin-bottom: 18px;
+      animation: splashPop 0.6s ease;
+    }
+    .splash-logo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0b1120;
+      display: block;
+    }
+    .splash-title {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .splash-sub {
+      margin: 0 0 28px;
+      font-size: 13.5px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .splash-loader {
+      width: 220px;
+      max-width: 75vw;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(229, 184, 75, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .splash-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c89424, #f3cb69, #ffe08a);
+      animation: loadBar 2.1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    @keyframes loadBar {
+      0% { width: 0%; }
+      55% { width: 72%; }
+      100% { width: 100%; }
+    }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
     /* Sidebar Drawer (☰) */
     .drawer-backdrop {
       position: fixed;
@@ -89,14 +165,20 @@
     .logo {
       width: 44px;
       height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f3cb69, #c89424);
-      color: #0b1120;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: #0b1120;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .brand h1 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
     .brand span { font-size: 12px; color: var(--gold); font-weight: 600; }
@@ -477,6 +559,18 @@
 </head>
 <body>
 
+  <!-- شاشة الترحيب -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-logo-wrap">
+      <img src="hr.jpg" alt="شعار معهد الحرش" class="splash-logo" onerror="this.style.display='none'">
+    </div>
+    <h1 class="splash-title">معهد الحرش</h1>
+    <p class="splash-sub">نظام إدارة الطلاب والحضور والأقساط</p>
+    <div class="splash-loader">
+      <div class="splash-bar"></div>
+    </div>
+  </div>
+
   <!-- خلفية القائمة الجانبية -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
 
@@ -484,7 +578,9 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-left">
-        <div class="logo">ح</div>
+        <div class="logo">
+          <img src="hr.jpg" alt="معهد الحرش" onerror="this.parentElement.innerHTML='ح'; this.parentElement.style.color='#e5b84b'; this.parentElement.style.fontWeight='800';">
+        </div>
         <div>
           <h1>معهد الحرش</h1>
           <span>إدارة المعهد</span>
@@ -518,8 +614,8 @@
     <div class="topbar-right">
       <button class="menu-toggle" onclick="openDrawer()" aria-label="القائمة">☰</button>
       <div style="min-width:0;">
-        <h2 class="current-section-title" id="headerTitle">سجل الطلاب</h2>
-        <p class="current-section-sub" id="headerSub">إدارة الطلاب، دوام الأسبوع، والمتبقي</p>
+        <h2 class="current-section-title" id="headerTitle">معهد الحرش</h2>
+        <p class="current-section-sub" id="headerSub">سجل الطلاب • إدارة دوام الأسبوع والمتبقي</p>
       </div>
     </div>
     <button class="btn btn-gold btn-sm" onclick="openAddStudent()">+ إضافة طالب</button>
@@ -695,6 +791,14 @@
   <div class="copied-toast" id="copiedToast">تم النسخ</div>
 
   <script>
+    // إخفاء شاشة الترحيب بعد اكتمال شريط التحميل
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        if (splash) splash.classList.add('hide');
+      }, 2250);
+    });
+
     const KEY = 'harash_clean_v1';
     let pendingDeleteId = null;
 
@@ -754,9 +858,9 @@
     }
 
     const sectionMeta = {
-      students: ['سجل الطلاب', 'إدارة الطلاب، دوام الأسبوع، والمتبقي'],
-      attendance: ['الحضور والغياب', 'تسجيل الحضور والغياب حسب الصف'],
-      payments: ['الأقساط', 'متابعة الدفعات وطباعة الإيصالات']
+      students: ['معهد الحرش', 'سجل الطلاب • إدارة دوام الأسبوع والمتبقي'],
+      attendance: ['معهد الحرش', 'الحضور والغياب حسب الصف'],
+      payments: ['معهد الحرش', 'الأقساط • متابعة الدفعات والإيصالات']
     };
 
     function selectSection(sec, btn) {
