@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معهد الحرش | نظام الإدارة التجريبي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* Layout */
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; right: 0;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 10px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 18px;
+    }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px; color: #fff;
+      box-shadow: 0 4px 12px rgba(56,189,248,0.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .brand span { font-size: 12px; color: #cbd5e1; }
+
+    .nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav button {
+      background: transparent; border: none; color: #e2e8f0;
+      padding: 12px 14px; border-radius: 10px;
+      text-align: right; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav button.active {
+      background: #fff; color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .demo-badge {
+      background: rgba(56,189,248,0.18);
+      border: 1px solid rgba(56,189,248,0.4);
+      color: #bae6fd; padding: 10px 12px; border-radius: 10px;
+      font-size: 12px; text-align: center; line-height: 1.5;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-right: 260px;
+      padding: 24px;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; font-size: 18px; cursor: pointer;
+    }
+    .topbar h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--text); }
+    .topbar p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline {
+      background: #fff; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Cards & Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card); padding: 20px; border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-card .label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-card .val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      padding: 20px; margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 17px; font-weight: 800; }
+
+    /* Controls */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea {
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 14px;
+      outline: none; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      padding: 12px 14px; text-align: right;
+      border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 13px; }
+    tr:hover td { background: #f8fafc; }
+
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #dbeafe; color: var(--primary);
+      font-weight: 800; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 14px;
+    }
+    .student-cell { display: flex; align-items: center; gap: 10px; }
+
+    /* Badges */
+    .badge {
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; display: inline-block;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+
+    /* Attendance Pills */
+    .att-group {
+      display: inline-flex; background: #f1f5f9;
+      padding: 4px; border-radius: 10px; gap: 4px;
+    }
+    .att-btn {
+      border: none; background: transparent; padding: 6px 12px;
+      border-radius: 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; color: var(--muted); transition: all 0.15s;
+    }
+    .att-btn.present.active { background: var(--success); color: #fff; }
+    .att-btn.absent.active { background: var(--danger); color: #fff; }
+    .att-btn.late.active { background: var(--warning); color: #fff; }
+
+    .class-block {
+      border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 16px; overflow: hidden;
+    }
+    .class-block-header {
+      background: #eff6ff; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .class-block-header h4 { margin: 0; color: var(--primary); font-size: 15px; }
+
+    /* Alerts Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 560px;
+      max-height: 92vh; overflow-y: auto; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { margin: 0; font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 13px; font-weight: 700; color: var(--text); }
+    .modal-footer {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+
+    /* Sections */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 20px;
+      background: #0f172a; color: #fff; padding: 12px 18px;
+      border-radius: 10px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.25s ease; z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Receipt */
+    .receipt-box {
+      border: 2px dashed var(--border); border-radius: 12px;
+      padding: 20px; background: #fafafa;
+    }
+    .receipt-row {
+      display: flex; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-right: 0; padding: 16px; }
+      .menu-btn { display: inline-flex; }
+      .grid-2, .form-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea { position: fixed; inset: 0; background: #fff; padding: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">ح</div>
+      <div>
+        <h1>معهد الحرش</h1>
+        <span>نظام الإدارة السحابي</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 لوحة التحكم</button>
+      <button data-tab="students" onclick="switchTab('students', this)">👨‍🎓 سجل الطلاب</button>
+      <button data-tab="attendance" onclick="switchTab('attendance', this)">✅ الحضور والغياب</button>
+      <button data-tab="payments" onclick="switchTab('payments', this)">💳 الأقساط والإيصالات</button>
+      <button data-tab="grades" onclick="switchTab('grades', this)">📝 الدرجات والتقييم</button>
+    </nav>
+
+    <div class="demo-badge">
+      نسخة تجريبية (Demo)<br>
+      البيانات تحفظ مؤقتاً في المتصفح
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <h2 id="pageTitle">لوحة التحكم</h2>
+          <p id="pageSub">نظرة عامة سريعة على معهد الحرش اليوم</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="openAddStudentModal()">+ إضافة سجل طالب</button>
+      </div>
+    </header>
+
+    <!-- 1. Dashboard -->
+    <section id="tab-dashboard" class="section active">
+      <div class="stats" id="statsGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">⚠️ طلاب عليهم أقساط متبقية</h3>
+          </div>
+          <div id="overdueList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📌 توزيع الطلاب حسب الصفوف</h3>
+          </div>
+          <div id="classDistribution"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Students -->
+    <section id="tab-students" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">قائمة الطلاب المسجلين</h3>
+          <div class="controls">
+            <input type="text" id="studentSearch" placeholder="ابحث بالاسم أو الهاتف..." oninput="renderStudents()">
+            <select id="studentClassFilter" onchange="renderStudents()">
+              <option value="all">كل الصفوف</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>الصف / المجموعة</th>
+                <th>هاتف الطالب / ولي الأمر</th>
+                <th>الحالة المالية</th>
+                <th>ملاحظات</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Attendance -->
+    <section id="tab-attendance" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">سجل الحضور والغياب حسب الصف</h3>
+            <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">اختر التاريخ وسجّل حالة كل طالب بضغطة زر</p>
+          </div>
+          <div class="controls">
+            <input type="date" id="attDate" onchange="renderAttendance()">
+            <button class="btn btn-success" onclick="saveAttendanceToast()">💾 حفظ الحضور</button>
+          </div>
+        </div>
+        <div id="attendanceContainer"></div>
+      </div>
+    </section>
+
+    <!-- 4. Payments -->
+    <section id="tab-payments" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">إدارة الأقساط والدفعات المالية</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>الصف</th>
+                <th>القسط الكلي</th>
+                <th>المدفوع</th>
+                <th>المتبقي</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Grades -->
+    <section id="tab-grades" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">الدرجات والتقييمات الأكاديمية</h3>
+          <button class="btn btn-primary btn-sm" onclick="openAddGradeModal()">+ إضافة علامة</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>الصف</th>
+                <th>المادة / الامتحان</th>
+                <th>الدرجة</th>
+                <th>التقييم</th>
+                <th>ملاحظة المدرس</th>
+              </tr>
+            </thead>
+            <tbody id="gradesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إضافة سجل طالب جديد</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('studentModal')">✕</button>
+    </div>
+    <form id="studentForm" onsubmit="saveStudent(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم الطالب الكامل *</label>
+          <input required type="text" id="stName" placeholder="مثال: أحمد محمد العلي">
+        </div>
+        <div class="form-group">
+          <label>الصف / المجموعة *</label>
+          <select id="stClass" required>
+            <option value="التاسع - شعبة أ">التاسع - شعبة أ</option>
+            <option value="التاسع - شعبة ب">التاسع - شعبة ب</option>
+            <option value="البكالوريا العلمي - أ">البكالوريا العلمي - أ</option>
+            <option value="البكالوريا الأدبي - أ">البكالوريا الأدبي - أ</option>
+            <option value="دورة لغة إنجليزية">دورة لغة إنجليزية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>رقم هاتف الطالب *</label>
+          <input required type="tel" id="stPhone" placeholder="09xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>رقم ولي الأمر</label>
+          <input type="tel" id="stParentPhone" placeholder="09xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>إجمالي القسط ($) *</label>
+          <input required type="number" min="0" id="stTotalFee" value="150">
+        </div>
+        <div class="form-group">
+          <label>المدفوع حالياً ($)</label>
+          <input type="number" min="0" id="stPaidFee" value="0">
+        </div>
+        <div class="form-group full">
+          <label>ملاحظات إدارية</label>
+          <textarea id="stNotes" rows="2" placeholder="أي ملاحظات عن وضع الطالب أو أوقات دوامه..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ السجل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Payment Modal -->
+<div class="modal-backdrop" id="paymentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>تسجيل دفعة مالية</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">✕</button>
+    </div>
+    <form onsubmit="submitPayment(event)">
+      <input type="hidden" id="payStudentId">
+      <p id="payStudentInfo" style="margin-top:0; font-weight:700; color:var(--primary);"></p>
+      <div class="form-group">
+        <label>مبلغ الدفعة ($) *</label>
+        <input required type="number" min="1" id="payAmount">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">إلغاء</button>
+        <button type="submit" class="btn btn-success">تأكيد الدفعة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إيصال دفع</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('receiptModal')">✕</button>
+    </div>
+    <div id="receiptPrintArea" class="receipt-box">
+      <div style="text-align:center; margin-bottom:16px;">
+        <h2 style="margin:0; color:var(--primary);">معهد الحرش التعليمي</h2>
+        <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">إيصال قبض قسط دراسي</p>
+      </div>
+      <div id="receiptContent"></div>
+      <p style="text-align:center; margin-top:20px; font-size:12px; color:var(--muted);">شكراً لتعاملكم معنا • تم الإصدار عبر نظام الإدارة السحابي</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('receiptModal')">إغلاق</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Grade Modal -->
+<div class="modal-backdrop" id="gradeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إضافة علامة / تقييم</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('gradeModal')">✕</button>
+    </div>
+    <form onsubmit="submitGrade(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>اختر الطالب</label>
+          <select id="grStudent" required></select>
+        </div>
+        <div class="form-group">
+          <label>المادة / الامتحان</label>
+          <input required type="text" id="grSubject" placeholder="مثال: رياضيات - مذاكرة أولى">
+        </div>
+        <div class="form-group">
+          <label>الدرجة (من 100)</label>
+          <input required type="number" min="0" max="100" id="grScore" placeholder="85">
+        </div>
+        <div class="form-group full">
+          <label>ملاحظة المدرس</label>
+          <input type="text" id="grNote" placeholder="مثال: أداء ممتاز، يحتاج تركيز بالهندسة">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('gradeModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ التقييم</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'harash_institute_demo_v1';
+
+  const defaultData = {
+    students: [
+      { id: 1, name: 'عمر خالد الحسن', cls: 'البكالوريا العلمي - أ', phone: '0944123456', parentPhone: '0933987654', totalFee: 200, paidFee: 200, notes: 'ملتزم جداً' },
+      { id: 2, name: 'سارة محمود النجار', cls: 'البكالوريا العلمي - أ', phone: '0955112233', parentPhone: '0944556677', totalFee: 200, paidFee: 100, notes: 'متبقي دفعة ثانية' },
+      { id: 3, name: 'كريم طارق المصري', cls: 'التاسع - شعبة أ', phone: '0966223344', parentPhone: '0933112200', totalFee: 150, paidFee: 150, notes: '' },
+      { id: 4, name: 'ليلى سامر الخطيب', cls: 'التاسع - شعبة أ', phone: '0991445566', parentPhone: '0944889900', totalFee: 150, paidFee: 50, notes: 'تتأخر أحياناً صباحاً' },
+      { id: 5, name: 'يوسف وائل ديب', cls: 'دورة لغة إنجليزية', phone: '0988776655', parentPhone: '', totalFee: 120, paidFee: 120, notes: 'مستوى B1' }
+    ],
+    attendance: {},
+    grades: [
+      { id: 1, studentId: 1, subject: 'رياضيات - مذاكرة 1', score: 94, note: 'ممتاز ومشارك' },
+      { id: 2, studentId: 2, subject: 'فيزياء - مذاكرة 1', score: 78, note: 'جيد جداً، يحتاج مراجعة المسائل' },
+      { id: 3, studentId: 3, subject: 'علوم - اختبار', score: 88, note: 'تحسن واضح' }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const titles = {
+      dashboard: ['لوحة التحكم', 'نظرة عامة سريعة على معهد الحرش اليوم'],
+      students: ['سجل الطلاب', 'إضافة، بحث، وإدارة كافة بيانات الطلاب'],
+      attendance: ['الحضور والغياب', 'تسجيل الحضور اليومي مقسماً حسب كل صف'],
+      payments: ['الأقساط والإيصالات', 'متابعة الدفعات المالية وإصدار الإيصالات'],
+      grades: ['الدرجات والتقييم', 'توثيق علامات الامتحانات وملاحظات المدرسين']
+    };
+    document.getElementById('pageTitle').textContent = titles[tab][0];
+    document.getElementById('pageSub').textContent = titles[tab][1];
+    document.getElementById('sidebar').classList.remove('open');
+    renderAll();
+  }
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function openAddStudentModal() {
+    document.getElementById('studentForm').reset();
+    openModal('studentModal');
+  }
+
+  function saveStudent(e) {
+    e.preventDefault();
+    const newStudent = {
+      id: Date.now(),
+      name: document.getElementById('stName').value.trim(),
+      cls: document.getElementById('stClass').value,
+      phone: document.getElementById('stPhone').value.trim(),
+      parentPhone: document.getElementById('stParentPhone').value.trim(),
+      totalFee: Number(document.getElementById('stTotalFee').value) || 0,
+      paidFee: Number(document.getElementById('stPaidFee').value) || 0,
+      notes: document.getElementById('stNotes').value.trim()
+    };
+    state.students.unshift(newStudent);
+    saveState();
+    closeModal('studentModal');
+    showToast('✅ تم إضافة سجل الطالب بنجاح');
+    renderAll();
+  }
+
+  function deleteStudent(id) {
+    if (!confirm('هل تريد حذف سجل هذا الطالب؟')) return;
+    state.students = state.students.filter(s => s.id !== id);
+    state.grades = state.grades.filter(g => g.studentId !== id);
+    saveState();
+    showToast('🗑️ تم حذف السجل');
+    renderAll();
+  }
+
+  function renderDashboard() {
+    const totalStudents = state.students.length;
+    const totalCollected = state.students.reduce((sum, s) => sum + Number(s.paidFee), 0);
+    const totalRemaining = state.students.reduce((sum, s) => sum + Math.max(0, s.totalFee - s.paidFee), 0);
+    const dateKey = document.getElementById('attDate').value || todayStr();
+    const todayAtt = state.attendance[dateKey] || {};
+    const presentCount = Object.values(todayAtt).filter(v => v === 'present').length;
+    const attRate = totalStudents ? Math.round((presentCount / totalStudents) * 100) : 0;
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card">
+        <div><div class="label">إجمالي الطلاب</div><div class="val">${totalStudents}</div></div>
+        <div class="stat-icon" style="background:#dbeafe;">👨‍🎓</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="label">حضور اليوم</div><div class="val">${presentCount} <span style="font-size:14px;color:var(--muted);">(${attRate}%)</span></div></div>
+        <div class="stat-icon" style="background:#dcfce7;">✅</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="label">الأقساط المحصلة</div><div class="val">$${totalCollected}</div></div>
+        <div class="stat-icon" style="background:#e0f2fe;">💵</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="label">أقساط متبقية</div><div class="val" style="color:var(--danger);">$${totalRemaining}</div></div>
+        <div class="stat-icon" style="background:#fee2e2;">⚠️</div>
+      </div>
+    `;
+
+    // Overdue list
+    const overdue = state.students.filter(s => s.totalFee - s.paidFee > 0);
+    document.getElementById('overdueList').innerHTML = overdue.length
+      ? overdue.map(s => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-weight:700;">${s.name}</div>
+              <div style="font-size:12px;color:var(--muted);">${s.cls}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-danger">متبقي $${s.totalFee - s.paidFee}</span>
+              <button class="btn btn-outline btn-sm" onclick="openPaymentModal(${s.id})">دفع</button>
+            </div>
+          </div>
+        `).join('')
+      : '<p style="color:var(--success);font-weight:700;">لا يوجد أي أقساط متبقية حالياً 🎉</p>';
+
+    // Class distribution
+    const classes = {};
+    state.students.forEach(s => classes[s.cls] = (classes[s.cls] || 0) + 1);
+    document.getElementById('classDistribution').innerHTML = Object.entries(classes).map(([cls, count]) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+        <span style="font-weight:600;">${cls}</span>
+        <span class="badge badge-info">${count} طلاب</span>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">لا يوجد طلاب بعد</p>';
+  }
+
+  function renderStudents() {
+    const q = (document.getElementById('studentSearch').value || '').toLowerCase();
+    const filterSelect = document.getElementById('studentClassFilter');
+    const currentFilter = filterSelect.value;
+    const uniqueClasses = [...new Set(state.students.map(s => s.cls))];
+    filterSelect.innerHTML = `<option value="all">كل الصفوف</option>` +
+      uniqueClasses.map(c => `<option value="${c}" ${c === currentFilter ? 'selected' : ''}>${c}</option>`).join('');
+
+    const list = state.students.filter(s =>
+      (currentFilter === 'all' || s.cls === currentFilter) &&
+      (s.name.toLowerCase().includes(q) || s.phone.includes(q))
+    );
+
+    document.getElementById('studentsTableBody').innerHTML = list.map(s => {
+      const rem = s.totalFee - s.paidFee;
+      const badge = rem <= 0
+        ? `<span class="badge badge-success">خالص</span>`
+        : `<span class="badge badge-warning">متبقي $${rem}</span>`;
+      return `
+        <tr>
+          <td>
+            <div class="student-cell">
+              <div class="avatar">${s.name.charAt(0)}</div>
+              <div>
+                <div style="font-weight:700;">${s.name}</div>
+                <div style="font-size:12px;color:var(--muted);">كود: #${String(s.id).slice(-4)}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-info">${s.cls}</span></td>
+          <td dir="ltr" style="text-align:right;">
+            <div>${s.phone}</div>
+            ${s.parentPhone ? `<div style="font-size:12px;color:var(--muted);">ولي الأمر: ${s.parentPhone}</div>` : ''}
+          </td>
+          <td>${badge}</td>
+          <td style="font-size:13px;color:var(--muted);">${s.notes || '-'}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">حذف</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة</td></tr>`;
+  }
+
+  function renderAttendance() {
+    const dateInput = document.getElementById('attDate');
+    if (!dateInput.value) dateInput.value = todayStr();
+    const dateKey = dateInput.value;
+    if (!state.attendance[dateKey]) state.attendance[dateKey] = {};
+    const dayAtt = state.attendance[dateKey];
+
+    // Group by class
+    const grouped = {};
+    state.students.forEach(s => {
+      if (!grouped[s.cls]) grouped[s.cls] = [];
+      grouped[s.cls].push(s);
+    });
+
+    const container = document.getElementById('attendanceContainer');
+    const entries = Object.entries(grouped);
+    if (!entries.length) {
+      container.innerHTML = '<p style="color:var(--muted);text-align:center;">أضف طلاباً أولاً لتتمكن من تسجيل الحضور والغياب.</p>';
+      return;
+    }
+
+    container.innerHTML = entries.map(([cls, students]) => `
+      <div class="class-block">
+        <div class="class-block-header">
+          <h4>📚 ${cls} (${students.length} طلاب)</h4>
+          <button class="btn btn-outline btn-sm" onclick="markAllPresent('${cls.replace(/'/g, "\\'")}')">تحديد الكل حاضر</button>
+        </div>
+        <div style="padding:8px 16px;">
+          ${students.map(s => {
+            const status = dayAtt[s.id] || 'present';
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+                <div class="student-cell">
+                  <div class="avatar">${s.name.charAt(0)}</div>
+                  <span style="font-weight:700;">${s.name}</span>
+                </div>
+                <div class="att-group">
+                  <button class="att-btn present ${status === 'present' ? 'active' : ''}" onclick="setAttendance(${s.id}, 'present')">حاضر</button>
+                  <button class="att-btn absent ${status === 'absent' ? 'active' : ''}" onclick="setAttendance(${s.id}, 'absent')">غائب</button>
+                  <button class="att-btn late ${status === 'late' ? 'active' : ''}" onclick="setAttendance(${s.id}, 'late')">متأخر</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setAttendance(studentId, status) {
+    const dateKey = document.getElementById('attDate').value || todayStr();
+    if (!state.attendance[dateKey]) state.attendance[dateKey] = {};
+    state.attendance[dateKey][studentId] = status;
+    saveState();
+    renderAttendance();
+    renderDashboard();
+  }
+
+  function markAllPresent(cls) {
+    const dateKey = document.getElementById('attDate').value || todayStr();
+    if (!state.attendance[dateKey]) state.attendance[dateKey] = {};
+    state.students.filter(s => s.cls === cls).forEach(s => {
+      state.attendance[dateKey][s.id] = 'present';
+    });
+    saveState();
+    renderAttendance();
+    renderDashboard();
+    showToast(`✅ تم تحديد جميع طلاب (${cls}) كحاضرين`);
+  }
+
+  function saveAttendanceToast() {
+    saveState();
+    showToast('💾 تم حفظ سجل الحضور والغياب بنجاح');
+  }
+
+  function renderPayments() {
+    document.getElementById('paymentsTableBody').innerHTML = state.students.map(s => {
+      const rem = Math.max(0, s.totalFee - s.paidFee);
+      return `
+        <tr>
+          <td style="font-weight:700;">${s.name}</td>
+          <td>${s.cls}</td>
+          <td>$${s.totalFee}</td>
+          <td style="color:var(--success);font-weight:700;">$${s.paidFee}</td>
+          <td style="color:${rem > 0 ? 'var(--danger)' : 'var(--success)'};font-weight:700;">$${rem}</td>
+          <td>${rem === 0 ? '<span class="badge badge-success">مدفوع بالكامل</span>' : '<span class="badge badge-warning">دفعة جزئية</span>'}</td>
+          <td>
+            <div class="controls">
+              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="openPaymentModal(${s.id})">+ دفعة</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="openReceipt(${s.id})">🧾 إيصال</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openPaymentModal(id) {
+    const s = state.students.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('payStudentId').value = id;
+    const rem = Math.max(0, s.totalFee - s.paidFee);
+    document.getElementById('payStudentInfo').textContent = `الطالب: ${s.name} | المتبقي: $${rem}`;
+    document.getElementById('payAmount').value = rem > 0 ? rem : 10;
+    openModal('paymentModal');
+  }
+
+  function submitPayment(e) {
+    e.preventDefault();
+    const id = Number(document.getElementById('payStudentId').value);
+    const amount = Number(document.getElementById('payAmount').value);
+    const s = state.students.find(x => x.id === id);
+    if (s) {
+      s.paidFee = Number(s.paidFee) + amount;
+      saveState();
+      closeModal('paymentModal');
+      showToast(`💵 تم تسجيل دفعة بقيمة $${amount}`);
+      renderAll();
+    }
+  }
+
+  function openReceipt(id) {
+    const s = state.students.find(x => x.id === id);
+    if (!s) return;
+    const rem = Math.max(0, s.totalFee - s.paidFee);
+    document.getElementById('receiptContent').innerHTML = `
+      <div class="receipt-row"><span>رقم الإيصال:</span><strong>#HR-${String(Date.now()).slice(-5)}</strong></div>
+      <div class="receipt-row"><span>التاريخ:</span><strong>${todayStr()}</strong></div>
+      <div class="receipt-row"><span>اسم الطالب:</span><strong>${s.name}</strong></div>
+      <div class="receipt-row"><span>الصف / المجموعة:</span><strong>${s.cls}</strong></div>
+      <div class="receipt-row"><span>إجمالي القسط:</span><strong>$${s.totalFee}</strong></div>
+      <div class="receipt-row"><span>المبلغ المدفوع:</span><strong style="color:var(--success);">$${s.paidFee}</strong></div>
+      <div class="receipt-row" style="border:none;"><span>المبلغ المتبقي:</span><strong style="color:${rem > 0 ? 'var(--danger)' : 'var(--success)'};">$${rem}</strong></div>
+    `;
+    openModal('receiptModal');
+  }
+
+  function renderGrades() {
+    document.getElementById('gradesTableBody').innerHTML = state.grades.map(g => {
+      const s = state.students.find(x => x.id === g.studentId);
+      if (!s) return '';
+      const badge = g.score >= 85
+        ? '<span class="badge badge-success">ممتاز</span>'
+        : g.score >= 60
+        ? '<span class="badge badge-info">جيد</span>'
+        : '<span class="badge badge-danger">يحتاج متابعة</span>';
+      return `
+        <tr>
+          <td style="font-weight:700;">${s.name}</td>
+          <td>${s.cls}</td>
+          <td>${g.subject}</td>
+          <td style="font-weight:800;">${g.score} / 100</td>
+          <td>${badge}</td>
+          <td style="color:var(--muted);font-size:13px;">${g.note || '-'}</td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد تقييمات مسجلة بعد</td></tr>`;
+  }
+
+  function openAddGradeModal() {
+    document.getElementById('grStudent').innerHTML = state.students
+      .map(s => `<option value="${s.id}">${s.name} (${s.cls})</option>`).join('');
+    openModal('gradeModal');
+  }
+
+  function submitGrade(e) {
+    e.preventDefault();
+    state.grades.unshift({
+      id: Date.now(),
+      studentId: Number(document.getElementById('grStudent').value),
+      subject: document.getElementById('grSubject').value.trim(),
+      score: Number(document.getElementById('grScore').value),
+      note: document.getElementById('grNote').value.trim()
+    });
+    saveState();
+    closeModal('gradeModal');
+    showToast('📝 تم حفظ التقييم بنجاح');
+    renderAll();
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderStudents();
+    renderAttendance();
+    renderPayments();
+    renderGrades();
+  }
+
+  document.getElementById('attDate').value = todayStr();
+  renderAll();
+</script>
+</body>
+</html>
