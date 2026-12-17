@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>معهد الحرش | نظام الإدارة</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -10,7 +10,6 @@
       --bg-dark: #0b1120;
       --bg-panel: #111827;
       --card: #162033;
-      --card-elevated: #1c2942;
       --gold: #e5b84b;
       --gold-soft: rgba(229, 184, 75, 0.14);
       --gold-border: rgba(229, 184, 75, 0.35);
@@ -28,12 +27,25 @@
       --radius: 16px;
     }
 
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
     body {
       margin: 0;
       background: radial-gradient(circle at top right, #172540 0%, var(--bg-dark) 55%);
       color: var(--text);
       min-height: 100vh;
+      touch-action: pan-y;
     }
 
     /* Sidebar Drawer (☰) */
@@ -85,7 +97,6 @@
       justify-content: center;
       font-weight: 800;
       font-size: 20px;
-      box-shadow: 0 6px 18px rgba(229, 184, 75, 0.28);
     }
     .brand h1 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
     .brand span { font-size: 12px; color: var(--gold); font-weight: 600; }
@@ -118,10 +129,7 @@
       justify-content: space-between;
       transition: all 0.2s ease;
     }
-    .nav-btn:hover {
-      background: rgba(255,255,255,0.07);
-      color: #fff;
-    }
+    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
     .nav-btn.active {
       background: var(--gold-soft);
       border-color: var(--gold-border);
@@ -144,19 +152,20 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 17, 32, 0.85);
+      background: rgba(11, 17, 32, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .menu-toggle {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
       border-radius: 11px;
       border: 1px solid var(--gold-border);
       background: var(--gold-soft);
@@ -167,70 +176,40 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s;
     }
-    .menu-toggle:hover {
-      background: var(--gold);
-      color: #0b1120;
-    }
-    .current-section-title { margin: 0; font-size: 18px; font-weight: 800; }
-    .current-section-sub { margin: 0; font-size: 12px; color: var(--muted); }
+    .current-section-title { margin: 0; font-size: 17px; font-weight: 800; white-space: nowrap; }
+    .current-section-sub { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Main Container */
-    .container { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
+    .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
     .section { display: none; }
-    .section.active { display: block; animation: fadeIn 0.22s ease; }
+    .section.active { display: block; animation: fadeIn 0.2s ease; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* Summary Cards */
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 16px;
-      position: relative;
-      overflow: hidden;
-    }
-    .box::after {
-      content: "";
-      position: absolute;
-      top: 0; right: 0; left: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--gold), transparent);
-    }
-    .box span { font-size: 12.5px; color: var(--muted); display: block; font-weight: 600; }
-    .box strong { font-size: 23px; font-weight: 800; margin-top: 4px; display: block; }
 
     /* Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     }
     .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .card-top h2 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+    .card-top h2 { margin: 0; font-size: 17px; font-weight: 800; color: #fff; }
 
     /* Controls & Buttons */
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -251,40 +230,36 @@
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
+      white-space: nowrap;
+      transition: all 0.18s;
     }
     .btn-gold {
       background: linear-gradient(135deg, #f3cb69, #d49b27);
       color: #0b1120;
     }
-    .btn-gold:hover { filter: brightness(1.06); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-outline {
       background: rgba(255,255,255,0.04);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-outline:hover { background: rgba(255,255,255,0.09); }
     .btn-danger {
       background: var(--danger-bg);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.35);
     }
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #fff;
-    }
-    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
 
     /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 660px; }
     th, td {
-      padding: 12px 13px;
+      padding: 12px 12px;
       text-align: right;
       border-bottom: 1px solid var(--border);
       font-size: 14px;
@@ -295,7 +270,21 @@
       font-size: 13px;
       font-weight: 700;
     }
-    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+      margin-top: 3px;
+    }
+    .copy-chip:hover { border-color: var(--gold); color: var(--gold); }
 
     .tag {
       padding: 4px 10px;
@@ -319,35 +308,50 @@
     }
     .class-head {
       background: linear-gradient(90deg, rgba(229, 184, 75, 0.14), rgba(56, 189, 248, 0.08));
-      padding: 11px 15px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
       color: var(--gold);
       border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .student-att-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 15px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
     .student-att-row:last-child { border-bottom: none; }
+    .student-att-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      min-width: 0;
+      flex: 1;
+    }
 
-    .choice-group { display: flex; gap: 7px; }
+    .choice-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .choice-btn {
+      width: 72px;
+      height: 36px;
       border: 1px solid var(--border);
       background: var(--card);
-      color: var(--text);
-      padding: 6px 15px;
+      color: #cbd5e1;
       border-radius: 9px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: all 0.15s;
     }
     .choice-btn.present.active {
@@ -384,11 +388,6 @@
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      animation: popIn 0.2s ease;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
     }
     .modal h3 { margin: 0 0 14px; font-size: 18px; color: #fff; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
@@ -399,9 +398,9 @@
     /* Custom Delete Confirm Box */
     .confirm-modal { max-width: 400px; text-align: center; }
     .danger-icon {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 12px;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
       border-radius: 50%;
       background: var(--danger-bg);
       border: 1px solid rgba(239, 68, 68, 0.4);
@@ -424,7 +423,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     /* Receipt */
@@ -442,8 +441,32 @@
       font-size: 14px;
     }
 
+    /* Copy Toast */
+    .copied-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #0f172a;
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.2s ease;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .copied-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
     @media (max-width: 650px) {
       .grid-2 { grid-template-columns: 1fr; }
+      .choice-btn { width: 64px; height: 34px; font-size: 12.5px; }
     }
     @media print {
       body * { visibility: hidden; }
@@ -486,7 +509,7 @@
     </div>
 
     <div class="sidebar-note">
-      نسخة تجريبية • معهد الحرش
+      معهد الحرش • نظام الإدارة
     </div>
   </aside>
 
@@ -494,7 +517,7 @@
   <header class="topbar">
     <div class="topbar-right">
       <button class="menu-toggle" onclick="openDrawer()" aria-label="القائمة">☰</button>
-      <div>
+      <div style="min-width:0;">
         <h2 class="current-section-title" id="headerTitle">سجل الطلاب</h2>
         <p class="current-section-sub" id="headerSub">إدارة الطلاب، دوام الأسبوع، والمتبقي</p>
       </div>
@@ -503,9 +526,6 @@
   </header>
 
   <main class="container">
-    <!-- أرقام سريعة -->
-    <div class="summary" id="summaryBoxes"></div>
-
     <!-- 1. سجل الطلاب -->
     <section id="sec-students" class="section active">
       <div class="card">
@@ -672,9 +692,28 @@
     </div>
   </div>
 
+  <div class="copied-toast" id="copiedToast">تم النسخ</div>
+
   <script>
-    const KEY = 'harash_gold_v1';
+    const KEY = 'harash_clean_v1';
     let pendingDeleteId = null;
+
+    // منع قوائم السياق العشوائية عند الضغط المطوّل
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const toast = document.getElementById('copiedToast');
+      toast.textContent = `تم نسخ: ${text}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1600);
+    }
 
     function dateOffset(daysAgo) {
       const d = new Date();
@@ -792,21 +831,6 @@
       return { present, absent };
     }
 
-    function renderSummary() {
-      const count = db.students.length;
-      const paid = db.students.reduce((a, b) => a + Number(b.paid), 0);
-      const rem = db.students.reduce((a, b) => a + Math.max(0, b.total - b.paid), 0);
-      const todayKey = document.getElementById('attDate').value || dateOffset(0);
-      const presentToday = Object.values(db.attendance[todayKey] || {}).filter(v => v === 'present').length;
-
-      document.getElementById('summaryBoxes').innerHTML = `
-        <div class="box"><span>عدد الطلاب</span><strong>${count}</strong></div>
-        <div class="box"><span>حاضر اليوم</span><strong style="color:#86efac;">${presentToday}</strong></div>
-        <div class="box"><span>المدفوع</span><strong style="color:var(--gold);">$${paid}</strong></div>
-        <div class="box"><span>المتبقي</span><strong style="color:#fca5a5;">$${rem}</strong></div>
-      `;
-    }
-
     function renderStudents() {
       const q = (document.getElementById('searchName').value || '').toLowerCase();
       const sel = document.getElementById('filterClass');
@@ -822,11 +846,19 @@
       document.getElementById('studentsBody').innerHTML = rows.map(s => {
         const week = getWeekDays(s.id);
         const rem = Math.max(0, s.total - s.paid);
+        const safeName = s.name.replace(/'/g, "\\'");
         return `
           <tr>
-            <td><strong>${s.name}</strong>${s.note ? `<div style="font-size:12px;color:var(--muted);">${s.note}</div>` : ''}</td>
+            <td>
+              <strong>${s.name}</strong>
+              ${s.note ? `<div style="font-size:12px;color:var(--muted);">${s.note}</div>` : ''}
+              <div><button type="button" class="copy-chip" onclick="copyText('${safeName}')">نسخ الاسم</button></div>
+            </td>
             <td><span class="tag tag-cls">${s.cls}</span></td>
-            <td dir="ltr" style="text-align:right;">${s.phone}</td>
+            <td dir="ltr" style="text-align:right;">
+              <div>${s.phone}</div>
+              <button type="button" class="copy-chip" onclick="copyText('${s.phone}')">نسخ الرقم</button>
+            </td>
             <td><span class="tag tag-ok">${week.present} أيام</span></td>
             <td><span class="tag tag-no">${week.absent} أيام</span></td>
             <td>${rem === 0 ? '<span class="tag tag-ok">خالص</span>' : `<span class="tag tag-warn">$${rem}</span>`}</td>
@@ -851,21 +883,24 @@
       const entries = Object.entries(groups);
       document.getElementById('attendanceList').innerHTML = entries.length ? entries.map(([cls, list]) => `
         <div class="class-box">
-          <div class="class-head"><span>${cls}</span><span>${list.length} طلاب</span></div>
+          <div class="class-head">
+            <span>${cls} (${list.length} طلاب)</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="saveClassAttendance('${cls.replace(/'/g, "\\'")}')">حفظ الصف</button>
+          </div>
           ${list.map(s => {
             const st = db.attendance[day][s.id] || 'present';
             return `
               <div class="student-att-row">
-                <strong>${s.name}</strong>
+                <span class="student-att-name">${s.name}</span>
                 <div class="choice-group">
-                  <button class="choice-btn present ${st === 'present' ? 'active' : ''}" onclick="setAtt(${s.id}, 'present')">حاضر</button>
-                  <button class="choice-btn absent ${st === 'absent' ? 'active' : ''}" onclick="setAtt(${s.id}, 'absent')">غائب</button>
+                  <button type="button" class="choice-btn present ${st === 'present' ? 'active' : ''}" onclick="setAtt(${s.id}, 'present')">حاضر</button>
+                  <button type="button" class="choice-btn absent ${st === 'absent' ? 'active' : ''}" onclick="setAtt(${s.id}, 'absent')">غائب</button>
                 </div>
               </div>
             `;
           }).join('')}
         </div>
-      `).join('') : '<p style="color:var(--muted);">أضف طلاباً أولاً من تبويب سجل الطلاب.</p>';
+      `).join('') : '<p style="color:var(--muted);">أضف طلاباً أولاً من سجل الطلاب.</p>';
     }
 
     function setAtt(studentId, status) {
@@ -873,7 +908,21 @@
       if (!db.attendance[day]) db.attendance[day] = {};
       db.attendance[day][studentId] = status;
       save();
-      renderAll();
+      renderStudents();
+      renderAttendance();
+    }
+
+    function saveClassAttendance(cls) {
+      const day = document.getElementById('attDate').value || dateOffset(0);
+      if (!db.attendance[day]) db.attendance[day] = {};
+      db.students.filter(s => s.cls === cls).forEach(s => {
+        if (!db.attendance[day][s.id]) db.attendance[day][s.id] = 'present';
+      });
+      save();
+      const toast = document.getElementById('copiedToast');
+      toast.textContent = `تم حفظ حضور (${cls})`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1600);
     }
 
     function renderPayments() {
@@ -933,7 +982,6 @@
     }
 
     function renderAll() {
-      renderSummary();
       renderStudents();
       renderAttendance();
       renderPayments();
